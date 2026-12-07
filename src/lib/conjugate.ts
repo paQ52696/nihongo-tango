@@ -48,11 +48,17 @@ function groupFromPos(pos: string): 'I' | 'II' | 'III' | null {
 
 const I_TO_U: Record<string, string> = Object.fromEntries(Object.entries(U_TO_I).map(([u, i]) => [i, u]))
 
-/** ます形 → 辭書形（遊びます→遊ぶ、見せます→見せる、散歩します→散歩する、来ます→来る） */
+// 敬語的特殊五段動詞：ます形是「〜います」不是「〜ります」（いらっしゃる→いらっしゃいます）；て形、ない形、た形照五段規則
+const ARU_HONORIFIC = /(いらっしゃ|おっしゃ|くださ|下さ|なさ|ござ)る$/
+const ARU_HONORIFIC_MASU_STEM = /(いらっしゃ|おっしゃ|くださ|下さ|なさ|ござ)い$/
+const isAruHonorific = (v: Pick<VerbInfo, 'dict' | 'group'>) => v.group === 'godan' && ARU_HONORIFIC.test(v.dict)
+
+/** ます形 → 辭書形（遊びます→遊ぶ、見せます→見せる、散歩します→散歩する、来ます→来る、いらっしゃいます→いらっしゃる） */
 function fromMasu(s: string, group: VerbGroup): string {
   const stem = s.slice(0, -2)
   switch (group) {
     case 'godan':
+      if (ARU_HONORIFIC_MASU_STEM.test(stem)) return stem.slice(0, -1) + 'る'
       return stem.slice(0, -1) + (I_TO_U[stem.slice(-1)] ?? stem.slice(-1))
     case 'ichidan':
       return stem + 'る'
@@ -87,6 +93,7 @@ export function masuStem(v: Pick<VerbInfo, 'dict' | 'group'>): string {
   const head = v.dict.slice(0, -1)
   switch (v.group) {
     case 'godan':
+      if (isAruHonorific(v)) return head + 'い' // いらっしゃる→いらっしゃい
       return head + U_TO_I[v.dict.slice(-1)]
     case 'ichidan':
       return head
@@ -161,6 +168,7 @@ export function masuDistractors(v: Pick<VerbInfo, 'dict' | 'group'>, rng: () => 
   const answer = masuForm(v)
   const head = v.dict.slice(0, -1)
   const ordered = [
+    ...(isAruHonorific(v) ? [head + 'ります'] : []), // いらっしゃります（照一般五段規則的錯誤）
     v.group === 'ichidan' ? head + 'ります' : head + 'ます',
     v.dict + 'ます',
     head + 'えます',
@@ -247,6 +255,7 @@ export function masuSurface(v: Pick<VerbInfo, 'surface' | 'dict' | 'group'>): st
   const s = v.surface
   switch (v.group) {
     case 'godan':
+      if (isAruHonorific(v) && s.endsWith('る')) return s.slice(0, -1) + 'います' // 下さる→下さいます
       return U_TO_I[s.slice(-1)] ? s.slice(0, -1) + U_TO_I[s.slice(-1)] + 'ます' : masuForm(v)
     case 'ichidan':
       return s.slice(0, -1) + 'ます'

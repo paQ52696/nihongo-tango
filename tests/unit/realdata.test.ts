@@ -67,3 +67,43 @@ describe.skipIf(!existsSync(N5))('真實資料：N5 PDF 轉出的 JSON', () => {
     expect(traps / total).toBeGreaterThan(0.8) // 絕大多數干擾選項來自 N5 陷阱
   }, 30_000) // 匯入 535 筆在較慢的機器上會超過預設 5 秒
 })
+
+const N4 = 'data/out/n4.json'
+
+describe.skipIf(!existsSync(N4))('真實資料：N4 單字表 PDF 轉出的 JSON', () => {
+  it('全部匯入成功，每個字的每種題型（含動詞／形容詞變化）都能出題', async () => {
+    setDb(new AppDB('real-n4'))
+    await db.open()
+    const buf = readFileSync(N4)
+    const table = parseFile('n4.json', buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength))
+    const mapping = guessMapping(table.headers)
+    expect(mapping.lesson).toBeGreaterThanOrEqual(0)
+    const drafts = rowsToDrafts(table, mapping)
+    const checks = checkDuplicates(drafts, [], [], null)
+    expect(checks.filter((c) => c.status === 'dupInFile')).toHaveLength(0)
+    expect(drafts.filter((d) => d.problems.length)).toHaveLength(0)
+    const deck = await createDeck({ name: 'N4' })
+    const res = await importDrafts(deck.id, checks)
+    const all = await loadAll()
+    expect(res.added).toBe(899)
+    expect(all.cards.length).toBe(899)
+    expect(new Set(all.entries.map((e) => e.lesson))).toEqual(new Set(['あ行', 'か行', 'さ行', 'た行', 'な行', 'は行', 'ま行', 'や行', 'ら行', 'わ行']))
+
+    const dict = buildKanjiDict(all.words)
+    const rng = makeRng(1)
+    const modes: QuestionMode[] = ['kanji2reading', 'reading2kanji', 'kanji2meaning', 'listening', 'conjugate', 'adjective']
+    const counts: Record<string, number> = {}
+    for (const w of all.words) {
+      for (const m of modes) {
+        if (!canAsk(m, w)) continue
+        const q = buildQuestion(m, { id: 'c', deckId: deck.id, wordId: w.id }, w, all.words, rng, dict)
+        expect(q.options, `${m} ${w.kanji}${w.reading}`).toHaveLength(4)
+        expect(new Set(q.options.map((o) => o.text)).size, `${m} ${w.kanji}${w.reading}`).toBe(4)
+        expect(q.options.filter((o) => o.text === q.answer)).toHaveLength(1)
+        counts[m] = (counts[m] ?? 0) + 1
+      }
+    }
+    console.log('N4 出題檢查', JSON.stringify(counts))
+    expect(counts.conjugate).toBeGreaterThan(190)
+  }, 60_000)
+})

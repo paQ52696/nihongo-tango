@@ -12,6 +12,7 @@
     "test:e2e": "playwright test",
     "mock-cloud": "node scripts/mock-cloud.mjs",
     "import:pdf": "python scripts/import_pdf.py data/n5.pdf -o data/out/n5.json",
+    "import:n4": "python scripts/import_n4_pdf.py data/n4.pdf -o data/out/n4.json",
     "build:e2e": "vite build --outDir dist-e2e",
     "test:py": "python -m unittest discover tests/python",
     "gen-audio": "tsx scripts/gen-audio.ts"

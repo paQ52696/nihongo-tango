@@ -46,6 +46,27 @@ describe('動詞：ない形・た形・辭書形', () => {
     expect(masuSurface(verbInfo(word('来る', 'くる', '動詞III'))!)).toBe('来ます')
   })
 
+  it('敬語特殊五段（N4）：いらっしゃる→いらっしゃいます，其他形照五段', () => {
+    const irassharu = verbInfo(word('', 'いらっしゃる', '動詞'))!
+    expect(irassharu.group).toBe('godan')
+    expect(verbForm(irassharu, 'masu')).toBe('いらっしゃいます')
+    expect(verbForm(irassharu, 'te')).toBe('いらっしゃって')
+    expect(verbForm(irassharu, 'nai')).toBe('いらっしゃらない')
+    expect(verbForm(irassharu, 'ta')).toBe('いらっしゃった')
+    expect(verbForm(verbInfo(word('', 'おっしゃる', '動詞'))!, 'masu')).toBe('おっしゃいます')
+    expect(verbForm(verbInfo(word('', 'なさる', '動詞'))!, 'masu')).toBe('なさいます')
+    const kudasaru = verbInfo(word('下さる', 'くださる', '動詞'))!
+    expect(verbForm(kudasaru, 'masu')).toBe('くださいます')
+    expect(masuSurface(kudasaru)).toBe('下さいます')
+    // ます形 → 辭書形
+    const fromMasu = verbInfo(word('いらっしゃいます', 'いらっしゃいます', '動詞I'))!
+    expect(fromMasu.dict).toBe('いらっしゃる')
+    expect(verbForm(fromMasu, 'dict')).toBe('いらっしゃる')
+    // 一般的「〜ります」動詞不受影響
+    expect(verbForm(verbInfo(word('帰る', 'かえる', '動詞'))!, 'masu')).toBe('かえります')
+    expect(verbForm(verbInfo(word('座る', 'すわる', '動詞'))!, 'masu')).toBe('すわります')
+  })
+
   it('辭書形的錯誤選項：I／II 類搞混', () => {
     const d = dictDistractors(verbInfo(word('帰ります', 'かえります', '動詞I'))!, makeRng(1))
     expect(d).toContain('かえりる')

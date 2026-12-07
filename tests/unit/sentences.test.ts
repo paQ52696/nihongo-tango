@@ -127,6 +127,14 @@ describe('動詞變化', () => {
     expect(teForm({ dict, group })).toBe(te)
   })
 
+  it('いらっしゃる 的ます形干擾選項包含「いらっしゃります」', () => {
+    const v = { dict: 'いらっしゃる', group: 'godan' as const }
+    const d = masuDistractors(v, makeRng(1))
+    expect(d).toContain('いらっしゃります')
+    expect(d).not.toContain('いらっしゃいます')
+    expect(convertVerb('いらっしゃいます')?.dict).toBe('いらっしゃる')
+  })
+
   it('干擾選項：3 個、不含正解、包含常見錯誤', () => {
     const v = { dict: 'かく', group: 'godan' as const }
     const d = teDistractors(v, makeRng(1))

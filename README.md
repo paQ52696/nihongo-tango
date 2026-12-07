@@ -61,6 +61,22 @@ python scripts/import_pdf.py data/n5.pdf -o data/out/n5.json
 
 接著到 App 的 **匯入** 頁，選 `n5.json` → 建立新單字庫（例如「N5」）→ 確認欄位對應 → 匯入。
 
+### 2-1b. JLPT N4 單字表 PDF
+
+把「JLPT N4 單字表・背誦用一覽表」PDF 存成 `data/n4.pdf`，然後：
+
+```bash
+npm run import:n4      # = python scripts/import_n4_pdf.py data/n4.pdf -o data/out/n4.json
+```
+
+- 這份 PDF 是雙欄、無表格線的「假名｜漢字｜詞性｜中文」一覽表（10 頁、903 個字）：用字型分辨欄位，長的假名／漢字折行會自動接回，康熙部首字元（⽇、⼈）換成一般漢字
+- **詞性直接取自 PDF**（不是推測）；沒有例句欄，例句留空（「例句填空」題型不會出這些字）
+- **課次**記成五十音的「行」（あ行、か行……），練習時「課次章節」可以只練某一行
+- 報告 `data/out/n4.report.md` 會逐行核對字數（PDF 小標題寫「あ行 159 個」），並列出合併的重複字：
+  - 結構（な形容詞／副詞）合併成一筆；困る、冊 重複列出只留一筆
+  - ママ 跟 まま 在 App 裡會被當成同一字（只有假名的字不分片假名／平假名），所以略過，需要的話手動新增
+- 結果 899 筆，到 App 的 **匯入** 頁選 `n4.json` → 建立新單字庫（例如「N4」）→ 匯入。跟 N5 重複的字會自動合併（兩個單字庫的進度各自獨立）
+
 ### 2-2. 期中考單字（Word／PDF）
 
 ```bash
@@ -103,6 +119,7 @@ python scripts/convert_doc.py data/期中考.docx -o data/out/midterm.csv
 2. 產生音檔（已產生過的會跳過，新增單字後重跑即可）：
    ```bash
    npm run gen-audio -- data/out/n5.json
+   npm run gen-audio -- data/out/n4.json
    ```
    期中考等在 App 裡匯入的單字：先到「設定 → 匯出備份」，再 `npm run gen-audio -- 備份檔.json`
    匯入用的 CSV／Excel（課文句子也可以）直接給檔案：`npm run gen-audio -- data/midterm/sentences13-16.csv`
