@@ -8,7 +8,7 @@
 --   lww_guard trigger：較舊的 updated_at 不會覆蓋較新的資料（Last-Write-Wins）；作答紀錄只新增不修改。
 
 create or replace function public.lww_guard() returns trigger
-language plpgsql as $$
+language plpgsql set search_path = '' as $$
 begin
   if tg_op = 'UPDATE' then
     if tg_table_name = 'review_logs' then
@@ -60,9 +60,24 @@ begin
   end loop;
 end $$;
 
--- 防暫停排程（.github/workflows/keepalive.yml）用：未登入也能呼叫的最小查詢，只回傳現在時間，不碰任何使用者資料。
--- 被 RLS 擋下的請求（permission denied）不會讓 Supabase 認定專案「有在使用」，所以要一個真的會成功的查詢。
+-- 防暫停排程（.github/workflows/keepalive.yml）用：未登入也能呼叫的最小查詢，不碰任何使用者資料。
+-- 被 RLS 擋下的請求（permission denied）不會讓 Supabase 認定專案「有在使用」，所以要一個真的會成功、而且真的讀到資料表的查詢。
+-- keepalive_pings 只有一列（id = 1），未登入只能讀、不能寫；last_ping 是建立時間，不會隨每次 ping 更新。
+create table if not exists public.keepalive_pings (
+  id        int         primary key check (id = 1),
+  last_ping timestamptz not null default now()
+);
+insert into public.keepalive_pings (id) values (1) on conflict (id) do nothing;
+alter table public.keepalive_pings enable row level security;
+drop policy if exists "keepalive read" on public.keepalive_pings;
+create policy "keepalive read" on public.keepalive_pings for select to anon, authenticated using (id = 1);
+revoke all on public.keepalive_pings from anon, authenticated;
+grant select on public.keepalive_pings to anon, authenticated;
+
+-- 回傳資料庫的現在時間（讀到 keepalive_pings 才有值），排程 log 看得出這次查詢真的到了資料庫
 create or replace function public.keepalive() returns timestamptz
-language sql stable as $$ select now() $$;
+language sql volatile security invoker set search_path = '' as $$
+  select now() from public.keepalive_pings where id = 1
+$$;
 revoke all on function public.keepalive() from public;
 grant execute on function public.keepalive() to anon, authenticated;
