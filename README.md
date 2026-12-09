@@ -280,7 +280,7 @@ python scripts/convert_doc.py data/期中考.docx -o data/out/midterm.csv
    - `VITE_SUPABASE_ANON_KEY`
 5. 每次 push 到 `main`，[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) 會自動跑單元測試、打包（base path 自動設為 `/<repo 名稱>/`）、部署。網址：`https://<帳號>.github.io/<repo 名稱>/`
 6. 回到 Supabase 第 6 步，把這個網址加進 Site URL 與 Redirect URLs
-7. **防止 Supabase 暫停**：免費專案一週沒有活動會自動暫停（同步失效，要到 Supabase 網站按 Restore）。[`.github/workflows/keepalive.yml`](.github/workflows/keepalive.yml) 每天自動呼叫一次資料庫函式 `keepalive()`（定義在 [`supabase/schema.sql`](supabase/schema.sql) 最後，讀一張只有一列、未登入只能讀的 `keepalive_pings` 表，不碰任何使用者資料），用的是第 4 步同一組 secrets，不用另外設定。到 repo 的 **Actions → Keep Supabase awake → Run workflow** 可以手動跑一次確認。
+7. **防止 Supabase 暫停**：免費專案一週沒有活動會自動暫停（同步失效，要到 Supabase 網站按 Restore）。[`.github/workflows/keepalive.yml`](.github/workflows/keepalive.yml) 每天自動呼叫 4 次資料庫函式 `keepalive()`（Supabase 官方說法是「每天幾次請求」才算夠活躍，每 3 天一次曾經被暫停過）（定義在 [`supabase/schema.sql`](supabase/schema.sql) 最後，讀一張只有一列、未登入只能讀的 `keepalive_pings` 表，不碰任何使用者資料），用的是第 4 步同一組 secrets，不用另外設定。到 repo 的 **Actions → Keep Supabase awake → Run workflow** 可以手動跑一次確認。
    > GitHub 會在 repo 60 天沒有任何 commit 時自動停用排程，並寄信通知；收到信後到 Actions 頁面按一下啟用即可。
 
 > ⚠️ `data/` 資料夾已加入 `.gitignore`：你的 PDF 與轉出來的 JSON 有版權，不會被推到 GitHub。部署後在網站上用「匯入」頁匯入即可（登入後會同步到其他裝置）。

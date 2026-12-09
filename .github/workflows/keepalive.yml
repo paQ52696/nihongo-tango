@@ -1,14 +1,16 @@
 # Supabase 免費專案一週沒有活動就會自動暫停（同步會失效，要到 Supabase 網站手動恢復）。
-# 這裡每天自動呼叫一次資料庫函式 public.keepalive()（定義在 supabase/schema.sql，會讀 public.keepalive_pings），讓專案保持「有在使用」。
-# 每天跑是為了容錯：GitHub 的排程偶爾會延遲或漏跑，一週內有好幾次機會，不會因為漏一兩次就被暫停。
-# 注意：被 RLS 擋下的查詢（permission denied）不算活動——2026/11 曾經每次都回「沒有權限」卻照樣被暫停，
-# 所以這裡只接受 HTTP 200，其他回應一律標成失敗，GitHub 會寄信通知。
+# 這裡每天自動呼叫 4 次資料庫函式 public.keepalive()（定義在 supabase/schema.sql，會讀 public.keepalive_pings），讓專案保持「有在使用」。
+# 官方文件：免費專案 7 天內資料庫活動太少就會暫停，「通常每天有幾次請求就夠」（沒有公布確切門檻）。
+# https://supabase.com/docs/guides/platform/free-project-pausing
+# 2026/11 每 3 天 ping 一次就被暫停過，所以這裡每天 4 次；GitHub 排程偶爾延遲或漏跑也還有餘裕。
+# 另外，2026/11 那時每次都回「沒有權限」（被 RLS 擋下），官方沒說這種請求算不算活動，
+# 所以這裡呼叫一定會成功的 keepalive()，只接受 HTTP 200，其他回應一律標成失敗，GitHub 會寄信通知。
 # 需要的 repository secrets：VITE_SUPABASE_URL、VITE_SUPABASE_ANON_KEY（和部署用的相同）
 name: Keep Supabase awake
 
 on:
   schedule:
-    - cron: '17 3 * * *' # 每天，台灣時間 11:17
+    - cron: '17 1,7,13,19 * * *' # 每天 4 次，台灣時間 09:17、15:17、21:17、03:17
   workflow_dispatch:
 
 jobs:
