@@ -13,3 +13,7 @@ __pycache__
 # 私人單字來源（有版權，不要推上公開 repo）
 data/*
 !data/README.md
+
+# Fish Audio API 金鑰（只存在自己電腦，絕對不能 commit）與試聽檔
+.fish-audio.local.json
+audio-preview/
