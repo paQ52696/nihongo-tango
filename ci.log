@@ -1,0 +1,31 @@
+
+> nihongo-tango@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.11 C:/Users/Me/Downloads/JP APP/.ci-check2
+
+ ❯ tests/unit/midterm.test.ts (0 test)
+(node:68388) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/midterm.test.ts [ tests/unit/midterm.test.ts ]
+Error: ENOENT: no such file or directory, open 'C:\Users\Me\Downloads\JP APP\.ci-check2\data\midterm\sentences13-16.csv'
+ ❯ tests/unit/midterm.test.ts:18:22
+     16|
+     17| describe.skipIf(!existsSync(SENT))('期中考課文句子', () => {
+     18|   const t = parseCsv(readFileSync(SENT, 'utf8'))
+       |                      ^
+     19|   const drafts = rowsToDrafts(t, guessMapping(t.headers), guessKind(t))
+     20|   const words = drafts.map(asWord)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 6 passed | 1 skipped (8)
+      Tests  147 passed | 1 skipped (148)
+   Start at  18:52:31
+   Duration  1.12s (transform 1.33s, setup 749ms, import 2.18s, tests 630ms, environment 2ms)
+
