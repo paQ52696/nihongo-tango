@@ -129,6 +129,7 @@ python scripts/convert_doc.py data/期中考.docx -o data/out/midterm.csv
 - 換聲音：`--speaker 四国めたん --style あまあま --force`（`--force` 會全部重新產生）
 - 腳本先用漢字讓 VOICEVOX 唸（重音較自然）；VOICEVOX 的讀法跟課本不同時（例如熟字訓），改用課本的假名讀音
 - 使用 VOICEVOX 音聲須標示角色名稱，App 設定頁會顯示「VOICEVOX:四国めたん」
+- **改用 Fish Audio**：`npm run gen-audio:fish -- data/backup.json --builtin --force`（第一次會問 API 金鑰）。完整步驟、金鑰存放位置和改動紀錄見 [docs/fish-audio.md](docs/fish-audio.md)
 
 ### 2-6. 課文句子（中翻日、日翻中、語順重組、助詞填空）
 
